@@ -19,13 +19,12 @@ function ProductList({
         </div>
       </div>
 
-      <div className="category-bar" role="tablist" aria-label="Product categories">
+      <div className="category-bar" role="group" aria-label="Product categories">
         {categories.map((category) => (
           <button
             key={category}
             type="button"
-            role="tab"
-            aria-selected={selectedCategory === category}
+            aria-pressed={selectedCategory === category}
             className={
               selectedCategory === category
                 ? 'cat-pill active'

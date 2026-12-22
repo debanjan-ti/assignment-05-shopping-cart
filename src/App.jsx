@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Navbar from './components/Navbar.jsx';
 import ProductList from './components/ProductList.jsx';
 import CartPanel from './components/CartPanel.jsx';
@@ -8,6 +8,30 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 981px)');
+    const onResize = (event) => {
+      if (event.matches) setIsMobileCartOpen(false);
+    };
+    mq.addEventListener('change', onResize);
+    return () => mq.removeEventListener('change', onResize);
+  }, []);
+
+  const handleOpenCart = useCallback(() => {
+    if (window.matchMedia('(max-width: 980px)').matches) {
+      setIsMobileCartOpen(true);
+    } else {
+      document.getElementById('shopping-cart-panel')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }
+  }, []);
+
+  const handleCloseCart = useCallback(() => {
+    setIsMobileCartOpen(false);
+  }, []);
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredProducts = PRODUCTS.filter((product) => {
@@ -32,7 +56,7 @@ function App() {
       <Navbar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onOpenCart={() => setIsMobileCartOpen(true)}
+        onOpenCart={handleOpenCart}
       />
 
       <main className="container store-layout">
@@ -46,7 +70,7 @@ function App() {
 
         <CartPanel
           isMobileOpen={isMobileCartOpen}
-          onCloseMobile={() => setIsMobileCartOpen(false)}
+          onCloseMobile={handleCloseCart}
         />
       </main>
 

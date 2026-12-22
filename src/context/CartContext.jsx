@@ -34,7 +34,9 @@ function cartReducer(state, action) {
         0
       );
       const keepCoupon =
-        state.appliedCoupon && nextSubtotal >= state.appliedCoupon.minOrder;
+        state.appliedCoupon &&
+        nextSubtotal > 0 &&
+        nextSubtotal >= state.appliedCoupon.minOrder;
       return {
         ...state,
         items: nextItems,
@@ -43,7 +45,10 @@ function cartReducer(state, action) {
           state.appliedCoupon && !keepCoupon
             ? {
                 type: 'info',
-                text: `Coupon ${state.appliedCoupon.code} removed (order dropped below minimum).`,
+                text:
+                  nextSubtotal === 0
+                    ? `Coupon ${state.appliedCoupon.code} removed because your cart is empty.`
+                    : `Coupon ${state.appliedCoupon.code} removed (order dropped below minimum).`,
               }
             : null,
       };
@@ -51,7 +56,9 @@ function cartReducer(state, action) {
 
     case 'UPDATE_QTY': {
       const { id, quantity } = action.payload;
-      const safeQty = Math.max(0, Math.floor(quantity));
+      const numericQty = Number(quantity);
+      if (!Number.isFinite(numericQty)) return state;
+      const safeQty = Math.max(0, Math.floor(numericQty));
       const nextItems =
         safeQty === 0
           ? state.items.filter((item) => item.id !== id)
@@ -63,7 +70,9 @@ function cartReducer(state, action) {
         0
       );
       const keepCoupon =
-        state.appliedCoupon && nextSubtotal >= state.appliedCoupon.minOrder;
+        state.appliedCoupon &&
+        nextSubtotal > 0 &&
+        nextSubtotal >= state.appliedCoupon.minOrder;
       return {
         ...state,
         items: nextItems,
@@ -72,7 +81,10 @@ function cartReducer(state, action) {
           state.appliedCoupon && !keepCoupon
             ? {
                 type: 'info',
-                text: `Coupon ${state.appliedCoupon.code} removed (order dropped below minimum).`,
+                text:
+                  nextSubtotal === 0
+                    ? `Coupon ${state.appliedCoupon.code} removed because your cart is empty.`
+                    : `Coupon ${state.appliedCoupon.code} removed (order dropped below minimum).`,
               }
             : null,
       };

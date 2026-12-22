@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext.jsx';
 import { COUPONS } from '../data/products.js';
 import { formatINR } from '../utils/currency.js';
@@ -18,6 +18,30 @@ function CartPanel({ isMobileOpen, onCloseMobile }) {
 
   const [couponInput, setCouponInput] = useState('');
   const [showOffers, setShowOffers] = useState(false);
+  const closeBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!isMobileOpen) return undefined;
+
+    const prevOverflow = document.body.style.overflow;
+    const prevActive = document.activeElement;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onCloseMobile();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      if (prevActive && typeof prevActive.focus === 'function') {
+        prevActive.focus();
+      }
+    };
+  }, [isMobileOpen, onCloseMobile]);
 
   const handleApplyCoupon = (event) => {
     event.preventDefault();
@@ -40,6 +64,9 @@ function CartPanel({ isMobileOpen, onCloseMobile }) {
       )}
 
       <aside
+        id="shopping-cart-panel"
+        role={isMobileOpen ? 'dialog' : undefined}
+        aria-modal={isMobileOpen ? 'true' : undefined}
         className={isMobileOpen ? 'cart-panel open' : 'cart-panel'}
         aria-label="Shopping cart"
       >
@@ -57,6 +84,7 @@ function CartPanel({ isMobileOpen, onCloseMobile }) {
               </button>
             )}
             <button
+              ref={closeBtnRef}
               type="button"
               className="cart-close-btn"
               aria-label="Close cart"
@@ -66,6 +94,8 @@ function CartPanel({ isMobileOpen, onCloseMobile }) {
             </button>
           </div>
         </div>
+
+        <div className="cart-scroll-body">
 
         <div className="cart-items-list">
           {items.length === 0 ? (
@@ -127,6 +157,7 @@ function CartPanel({ isMobileOpen, onCloseMobile }) {
             <button
               type="button"
               className="offers-toggle"
+              aria-expanded={showOffers}
               onClick={() => setShowOffers((prev) => !prev)}
             >
               {showOffers ? 'Hide offers' : 'View offers'}
@@ -159,7 +190,10 @@ function CartPanel({ isMobileOpen, onCloseMobile }) {
           )}
 
           {couponMessage && (
-            <p className={`coupon-msg coupon-${couponMessage.type}`} role="status">
+            <p
+              className={`coupon-msg coupon-${couponMessage.type}`}
+              role={couponMessage.type === 'error' ? 'alert' : 'status'}
+            >
               {couponMessage.text}
             </p>
           )}
@@ -227,6 +261,7 @@ function CartPanel({ isMobileOpen, onCloseMobile }) {
             <span>Grand Total</span>
             <span>{formatINR(totals.grandTotal)}</span>
           </div>
+        </div>
         </div>
       </aside>
     </>

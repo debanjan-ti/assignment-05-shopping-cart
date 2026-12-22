@@ -43,7 +43,9 @@ function Navbar({ searchQuery, onSearchChange, onOpenCart }) {
           type="button"
           className="cart-trigger"
           onClick={onOpenCart}
-          aria-label={`Open shopping cart with ${totals.itemCount} items`}
+          aria-label={`Open shopping cart with ${totals.itemCount} ${
+            totals.itemCount === 1 ? 'item' : 'items'
+          }`}
         >
           <span className="cart-trigger-count">{totals.itemCount}</span>
           <span className="cart-trigger-text">

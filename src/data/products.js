@@ -1,12 +1,25 @@
+function escapeXml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function createProductVisual({ bg, accent, tag, symbol }) {
+  const safeBg = escapeXml(bg);
+  const safeAccent = escapeXml(accent);
+  const safeTag = escapeXml(tag);
+  const safeSymbol = escapeXml(symbol);
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" width="280" height="180">
-      <rect width="280" height="180" fill="${bg}" />
-      <circle cx="236" cy="34" r="56" fill="${accent}" fill-opacity="0.1" />
-      <circle cx="44" cy="156" r="46" fill="${accent}" fill-opacity="0.08" />
-      <rect x="92" y="34" width="96" height="96" rx="22" fill="#ffffff" stroke="${accent}" stroke-opacity="0.22" stroke-width="1.5" />
-      <text x="140" y="96" text-anchor="middle" font-size="44" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">${symbol}</text>
-      <text x="140" y="156" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="${accent}">${tag}</text>
+      <rect width="280" height="180" fill="${safeBg}" />
+      <circle cx="236" cy="34" r="56" fill="${safeAccent}" fill-opacity="0.1" />
+      <circle cx="44" cy="156" r="46" fill="${safeAccent}" fill-opacity="0.08" />
+      <rect x="92" y="30" width="96" height="96" rx="22" fill="#ffffff" stroke="${safeAccent}" stroke-opacity="0.22" stroke-width="1.5" />
+      <text x="140" y="78" text-anchor="middle" dominant-baseline="central" font-size="42" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">${safeSymbol}</text>
+      <text x="140" y="156" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="${safeAccent}">${safeTag}</text>
     </svg>
   `.trim();
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
@@ -154,7 +167,7 @@ export const PRODUCTS = [
       bg: '#f7f1df',
       accent: '#8f6a1e',
       tag: 'PACKAGED · 5% GST',
-      symbol: '🫙',
+      symbol: '🧈',
     }),
   },
   {
@@ -214,7 +227,7 @@ export const PRODUCTS = [
       bg: '#eaf0f6',
       accent: '#24507a',
       tag: 'CARE · 5% GST',
-      symbol: '🪥',
+      symbol: '✨',
     }),
   },
   {
@@ -244,7 +257,7 @@ export const PRODUCTS = [
       bg: '#eceef2',
       accent: '#303949',
       tag: 'APPLIANCE · 18% GST',
-      symbol: '⚙️',
+      symbol: '🔌',
     }),
   },
   {
@@ -259,7 +272,7 @@ export const PRODUCTS = [
       bg: '#ebedf0',
       accent: '#2b323d',
       tag: 'APPLIANCE · 18% GST',
-      symbol: '♨️',
+      symbol: '🔥',
     }),
   },
   {
